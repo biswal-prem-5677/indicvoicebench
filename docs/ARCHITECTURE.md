@@ -19,8 +19,30 @@
 
 - `normalization`: Unicode normalization only; no implicit punctuation stripping.
 - `metrics`: WER and code-point CER.
-- `records`: minimal typed record validation.
+- `records`: minimal typed record validation and duplicate ID tracking.
 - `cli`: local text-pair scoring.
+
+## Duplicate record IDs
+
+Use one `RecordIdTracker` per JSONL input stream. Pass each validated record ID
+and its physical line number from the caller:
+
+```python
+from indicvoicebench.records import RecordIdTracker
+
+tracker = RecordIdTracker()
+tracker.check("abc123", 2)  # Returns None.
+# ValueError: Line 8: duplicate record_id 'abc123' (first seen on line 2)
+tracker.check("abc123", 8)
+```
+
+IDs are matched exactly. The tracker raises immediately on a duplicate and
+keeps the original line number. Memory grows with the number of unique IDs.
+
+The JSONL reader tracked in [#2](https://github.com/biswal-prem-5677/indicvoicebench/issues/2)
+should call `tracker.check(record.record_id, line_number)` after individual
+record validation succeeds and before yielding the record. The reader supplies
+physical line numbers and preserves its existing parsing and validation errors.
 
 ## Extension principles
 
