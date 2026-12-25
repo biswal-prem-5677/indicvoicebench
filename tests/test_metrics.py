@@ -35,4 +35,5 @@ def test_casefold_is_opt_in() -> None:
 def test_custom_tokenizer_can_be_supplied() -> None:
     def tokenizer(text: str) -> list[str]:
         return list(text.replace(" ", ""))
+
     assert word_error_rate("नमस्ते", "नमस्ते", tokenizer=tokenizer) == 0.0
