@@ -1,8 +1,8 @@
-﻿# Research positioning and external review brief
+# Research positioning and external review brief
 
 ## What IndicVoiceBench is today
 
-IndicVoiceBench is an early-stage, model-agnostic Python toolkit for deterministic text-side evaluation: WER, CER, explicit normalization, in-memory evaluation-record validation, and an offline CLI. It currently validates individual Python records; it does not yet provide a JSONL reader/writer or a versioned record-schema contract. It does not provide a production ASR benchmark, curated audio corpus, model leaderboard, or complete voice-agent evaluation suite.
+IndicVoiceBench is an early-stage, model-agnostic Python toolkit for deterministic text-side evaluation: WER, CER, explicit normalization, in-memory evaluation-record validation, and an offline CLI. The repository includes a JSON Schema definition for evaluation records at `docs/record.schema.json`, and the roadmap marks JSONL evaluation-record validation as implemented. It does not yet provide a streaming JSONL reader/writer, a production ASR benchmark, a curated audio corpus, a model leaderboard, or a complete voice-agent evaluation suite.
 
 ## Why a focused contribution can matter
 
@@ -22,7 +22,7 @@ These projects and research directions are adjacent work, not competitors to dis
 
 IndicVoiceBench should focus on the evaluation layer and interoperability:
 1. Precisely specified, script-aware text metrics and aggregation.
-2. Versioned, validated evaluation records and benchmark manifests.
+2. Validated evaluation records and benchmark manifests, with explicit schema evolution.
 3. Reproducible result reports with language/condition slices and uncertainty.
 4. Optional adapters that normalize outputs from external ASR or voice-agent systems into a common record format.
 5. Later, carefully specified conversational traces and human-evaluation protocols.
