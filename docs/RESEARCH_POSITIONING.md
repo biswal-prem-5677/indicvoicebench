@@ -1,8 +1,8 @@
-# Research positioning and external review brief
+﻿# Research positioning and external review brief
 
 ## What IndicVoiceBench is today
 
-IndicVoiceBench is an early-stage, model-agnostic Python toolkit for deterministic text-side evaluation: WER, CER, explicit normalization, JSONL evaluation records, validation, and an offline CLI. It does not currently provide a production ASR benchmark, curated audio corpus, model leaderboard, or a complete voice-agent evaluation suite.
+IndicVoiceBench is an early-stage, model-agnostic Python toolkit for deterministic text-side evaluation: WER, CER, explicit normalization, in-memory evaluation-record validation, and an offline CLI. It currently validates individual Python records; it does not yet provide a JSONL reader/writer or a versioned record-schema contract. It does not provide a production ASR benchmark, curated audio corpus, model leaderboard, or complete voice-agent evaluation suite.
 
 ## Why a focused contribution can matter
 
@@ -31,12 +31,14 @@ The project should not collect or redistribute speech data by default. Dataset i
 
 ## Questions for external reviewers
 
-We welcome critical feedback on:
-- Which normalization and tokenization decisions must be explicit for fair cross-script WER/CER?
-- Which existing Indic ASR benchmark formats should an adapter support first?
-- What minimum provenance is required to reproduce a result across model and dataset versions?
-- Which conversational voice-agent behaviors have reliable, operationalizable evaluation definitions?
-- Where would this toolkit duplicate existing work, and what should it deliberately not build?
+We welcome evidence-based critique on these candidate dimensions:
+- **Turn-taking:** What event boundaries and latency measures distinguish a successful response from an interruption or missed turn? Please propose an annotation protocol and report inter-annotator agreement if available.
+- **Interruption/barge-in:** How should interruption detection, cancellation latency, and recovery be measured? What trace fields are necessary to reproduce the result?
+- **Context retention:** Which multi-turn behaviors (entity carryover, correction handling, topic changes) should be tested, and what constitutes an observable pass/fail outcome?
+- **Task completion:** How should success be scored when a voice agent must complete a multi-step task? Please distinguish task outcome from conversational fluency.
+- **Tool traces:** Which tool-call events, argument errors, timeouts, and recovery behaviors should be recorded, and how should partial success be scored?
+
+For each proposal, reviewers are encouraged to cite prior work, provide a minimal example, define measurable outcomes, identify likely confounders, and explain what evidence would falsify the proposed metric. We will not add a dimension solely because it is popular or easy to measure.
 
 ## How to engage
 

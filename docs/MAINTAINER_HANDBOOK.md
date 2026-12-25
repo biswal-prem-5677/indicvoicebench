@@ -1,10 +1,10 @@
-# Maintainer handbook
+﻿# Maintainer handbook
 
 This document defines the operating standard for maintaining IndicVoiceBench. Correctness, contributor trust, and reproducibility take priority over issue counts or activity metrics.
 
 ## Project scope
 
-IndicVoiceBench is an evaluation toolkit, not a speech model, data-collection platform, or claim that one score captures language quality. The current core is offline text-metric evaluation (WER/CER), normalization, JSONL record validation, and a CLI. Audio, ASR adapters, and conversational-agent evaluation remain planned work until implemented and tested.
+IndicVoiceBench is an evaluation toolkit, not a speech model, data-collection platform, or claim that one score captures language quality. The current core provides offline text-metric evaluation (WER/CER), explicit normalization, in-memory evaluation-record validation, and a CLI. It does not yet provide a JSONL reader/writer, a versioned record contract, an audio benchmark, or voice-agent evaluation. Those remain planned work until implemented and tested.
 
 ## Issue intake and triage
 
@@ -26,15 +26,17 @@ Maintainers should:
 
 ## Pull request review
 
-Every non-trivial PR should:
+For code, schema, or behavior changes, every non-trivial PR should:
 - Link an issue or explain why an issue is unnecessary.
 - Be narrow enough to review.
-- Include regression, boundary, and failure-path tests.
-- Preserve offline deterministic unit tests.
+- Include relevant regression, boundary, and failure-path tests.
+- Preserve offline deterministic unit tests where practical.
 - Document behavior changes, metric definitions, normalization/tokenization choices, and compatibility implications.
 - Include benchmark provenance when reporting results: dataset and split version, language/condition slices, metric configuration, environment, and limitations.
 
-Reviewers should evaluate correctness, reproducibility, privacy/licensing, API stability, maintainability, and test quality—not contributor popularity or affiliation. A passing CI run is necessary but not sufficient for approval.
+For documentation-only changes, reviewers should check technical accuracy, link validity, consistency with implemented behavior, clarity, and whether examples render correctly. A passing CI run is necessary where applicable but is not sufficient for approval.
+
+Reviewers should evaluate correctness, reproducibility, privacy/licensing, API stability, maintainability, and test quality—not contributor popularity or affiliation.
 
 ## Dataset and privacy review
 
