@@ -1,10 +1,10 @@
-﻿# Maintainer handbook
+# Maintainer handbook
 
 This document defines the operating standard for maintaining IndicVoiceBench. Correctness, contributor trust, and reproducibility take priority over issue counts or activity metrics.
 
 ## Project scope
 
-IndicVoiceBench is an evaluation toolkit, not a speech model, data-collection platform, or claim that one score captures language quality. The current core provides offline text-metric evaluation (WER/CER), explicit normalization, in-memory evaluation-record validation, and a CLI. It does not yet provide a JSONL reader/writer, a versioned record contract, an audio benchmark, or voice-agent evaluation. Those remain planned work until implemented and tested.
+IndicVoiceBench is an evaluation toolkit, not a speech model, data-collection platform, or claim that one score captures language quality. The current core provides offline text-metric evaluation (WER/CER), explicit normalization, in-memory evaluation-record validation, and a CLI. A JSON Schema definition for evaluation records is present at `docs/record.schema.json`, and the roadmap marks record validation as implemented. The project does not yet provide a streaming JSONL reader/writer, an audio benchmark, or voice-agent evaluation. Those capabilities remain planned until implemented and tested.
 
 ## Issue intake and triage
 
