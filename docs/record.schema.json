@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/biswal-prem-5677/indicvoicebench/blob/main/docs/record.schema.json",
+  "title": "IndicVoiceBench evaluation record",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["record_id", "language", "reference", "hypothesis", "dataset", "dataset_version"],
+  "properties": {
+    "record_id": {"type": "string", "minLength": 1},
+    "language": {"type": "string", "minLength": 1, "description": "BCP 47 language tag where possible."},
+    "reference": {"type": "string"},
+    "hypothesis": {"type": "string"},
+    "dataset": {"type": "string", "minLength": 1},
+    "dataset_version": {"type": "string", "minLength": 1},
+    "metadata": {"type": "object"}
+  }
+}
