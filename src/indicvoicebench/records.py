@@ -2,7 +2,7 @@
 
 import json
 from collections.abc import Iterable, Iterator
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import NoReturn
 
 
@@ -14,6 +14,7 @@ class EvaluationRecord:
     hypothesis: str
     dataset: str
     dataset_version: str
+    metadata: dict[str, object] | None = field(default=None, hash=False)
 
 
 def validate_record(payload: dict[str, object]) -> EvaluationRecord:
@@ -28,7 +29,13 @@ def validate_record(payload: dict[str, object]) -> EvaluationRecord:
         if not isinstance(value, str) or not value.strip():
             raise ValueError(f"{key} must be a non-empty string")
         values[key] = value
-    return EvaluationRecord(**values)
+
+    metadata = None
+    if "metadata" in payload:
+        metadata = payload["metadata"]
+        if not isinstance(metadata, dict):
+            raise ValueError("metadata must be an object")
+    return EvaluationRecord(**values, metadata=metadata)
 
 
 class RecordIdTracker:

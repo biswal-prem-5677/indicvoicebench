@@ -1,4 +1,5 @@
 import json
+from dataclasses import asdict
 
 import pytest
 
@@ -17,6 +18,21 @@ VALID_LINE = json.dumps(VALID, ensure_ascii=False)
 
 def test_valid_record_is_constructed() -> None:
     assert validate_record(VALID) == EvaluationRecord(**VALID)
+
+
+def test_metadata_distinguishes_records_with_the_same_required_fields() -> None:
+    absent = validate_record(VALID)
+    empty = validate_record({**VALID, "metadata": {}})
+    populated = validate_record({**VALID, "metadata": {"split": "test"}})
+
+    assert absent.metadata is None
+    assert len({absent, empty, populated}) == 3
+
+
+@pytest.mark.parametrize("metadata", [None, [], "test", 1, False])
+def test_non_object_metadata_is_rejected(metadata: object) -> None:
+    with pytest.raises(ValueError, match="^metadata must be an object$"):
+        validate_record({**VALID, "metadata": metadata})
 
 
 def test_missing_fields_are_reported() -> None:
@@ -102,6 +118,15 @@ def test_read_jsonl_streams_unicode_records_and_skips_blank_lines() -> None:
     assert list(records) == [EvaluationRecord(**second)]
 
 
+@pytest.mark.parametrize("metadata", [{}, {"tags": ["नमूना", None], "audio": {"channels": 1}}])
+def test_read_jsonl_round_trips_metadata(metadata: dict[str, object]) -> None:
+    payload = {**VALID, "metadata": metadata}
+    (record,) = read_jsonl([json.dumps(payload, ensure_ascii=False)])
+
+    assert record.metadata == metadata
+    assert json.loads(json.dumps(asdict(record))) == payload
+
+
 @pytest.mark.parametrize(
     ("line", "message"),
     [
@@ -111,6 +136,7 @@ def test_read_jsonl_streams_unicode_records_and_skips_blank_lines() -> None:
         ('{"record_id": "x"}', "missing required fields: language, reference"),
         (json.dumps({**VALID, "reference": " "}), "reference must be a non-empty string"),
         (json.dumps({**VALID, "language": 3}), "language must be a non-empty string"),
+        (json.dumps({**VALID, "metadata": None}), "metadata must be an object"),
     ],
 )
 def test_read_jsonl_stops_at_first_invalid_line(line: str, message: str) -> None:

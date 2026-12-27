@@ -39,13 +39,17 @@ Each nonblank line must contain one JSON object. This synthetic example follows
 the [record schema](record.schema.json).
 
 ```json
-{"record_id":"s1","language":"hi","reference":"नमस्ते","hypothesis":"नमस्ते","dataset":"synthetic","dataset_version":"1"}
+{"record_id":"s1","language":"hi","reference":"नमस्ते","hypothesis":"नमस्ते","dataset":"synthetic","dataset_version":"1","metadata":{"split":"test"}}
 ```
 
-The reader uses `validate_record`, which requires all six fields shown above to
-be nonblank strings, including `reference` and `hypothesis`. It preserves text
-exactly and ignores extra fields, including optional `metadata`. The published
-schema permits empty transcript strings and disallows unknown fields.
+The reader uses `validate_record`, which requires all six string fields above to
+be nonblank, including `reference` and `hypothesis`. It preserves text exactly
+and ignores unknown fields. The published schema permits empty transcript
+strings and disallows unknown fields.
+
+Optional `metadata` must be a JSON object. The reader preserves it as a dictionary,
+including an empty `{}`. If the field is absent, `record.metadata` is `None`.
+Omit the field when serializing that case because JSON `null` is invalid.
 
 Blank lines count toward physical line numbers, starting at 1. Iteration stops
 at the first malformed JSON, non-object value, invalid record or duplicate ID
