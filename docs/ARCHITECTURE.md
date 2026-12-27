@@ -19,30 +19,43 @@
 
 - `normalization`: Unicode normalization only; no implicit punctuation stripping.
 - `metrics`: WER and code-point CER.
-- `records`: minimal typed record validation and duplicate ID tracking.
+- `records`: streaming JSONL input, typed record validation and duplicate ID tracking.
 - `cli`: local text-pair scoring.
 
-## Duplicate record IDs
+## Reading JSONL records
 
-Use one `RecordIdTracker` per JSONL input stream. Pass each validated record ID
-and its physical line number from the caller:
+Pass an open UTF-8 text file or any iterable of text lines to `read_jsonl`.
+It yields one `EvaluationRecord` at a time in input order.
 
 ```python
-from indicvoicebench.records import RecordIdTracker
+from indicvoicebench.records import read_jsonl
 
-tracker = RecordIdTracker()
-tracker.check("abc123", 2)  # Returns None.
-# ValueError: Line 8: duplicate record_id 'abc123' (first seen on line 2)
-tracker.check("abc123", 8)
+with open("synthetic.jsonl", encoding="utf-8") as lines:
+    for record in read_jsonl(lines):
+        print(record.record_id)
 ```
 
-IDs are matched exactly. The tracker raises immediately on a duplicate and
-keeps the original line number. Memory grows with the number of unique IDs.
+Each nonblank line must contain one JSON object. This synthetic example follows
+the [record schema](record.schema.json).
 
-The JSONL reader tracked in [#2](https://github.com/biswal-prem-5677/indicvoicebench/issues/2)
-should call `tracker.check(record.record_id, line_number)` after individual
-record validation succeeds and before yielding the record. The reader supplies
-physical line numbers and preserves its existing parsing and validation errors.
+```json
+{"record_id":"s1","language":"hi","reference":"नमस्ते","hypothesis":"नमस्ते","dataset":"synthetic","dataset_version":"1"}
+```
+
+The reader uses `validate_record`, which requires all six fields shown above to
+be nonblank strings, including `reference` and `hypothesis`. It preserves text
+exactly and ignores extra fields, including optional `metadata`. The published
+schema permits empty transcript strings and disallows unknown fields.
+
+Blank lines count toward physical line numbers, starting at 1. Iteration stops
+at the first malformed JSON, non-object value, invalid record or duplicate ID
+with a `ValueError` such as `Line 3: language must be a non-empty string`.
+Earlier records have already been yielded.
+
+Each stream has its own `RecordIdTracker`. It checks IDs for exact matches
+after validation and before yielding. Memory grows with the number of unique
+IDs. A duplicate reports both lines, for example
+`Line 8: duplicate record_id 's1' (first seen on line 2)`.
 
 ## Extension principles
 

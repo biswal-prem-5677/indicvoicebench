@@ -1,6 +1,8 @@
+import json
+
 import pytest
 
-from indicvoicebench.records import EvaluationRecord, RecordIdTracker, validate_record
+from indicvoicebench.records import EvaluationRecord, RecordIdTracker, read_jsonl, validate_record
 
 VALID = {
     "record_id": "sample-001",
@@ -10,6 +12,7 @@ VALID = {
     "dataset": "synthetic-demo",
     "dataset_version": "1.0.0",
 }
+VALID_LINE = json.dumps(VALID, ensure_ascii=False)
 
 
 def test_valid_record_is_constructed() -> None:
@@ -87,3 +90,43 @@ def test_duplicate_stops_consumption_of_validated_id_pairs() -> None:
 
     assert str(error.value) == "Line 8: duplicate record_id 'नमूना-001' (first seen on line 2)"
     assert next(pairs) == ("sample-002", 9)
+
+
+def test_read_jsonl_streams_unicode_records_and_skips_blank_lines() -> None:
+    second = {**VALID, "record_id": "नमूना-002", "reference": "cafe\u0301"}
+    lines = iter(["\n", VALID_LINE + "\n", " \t\n", json.dumps(second, ensure_ascii=False)])
+    records = read_jsonl(lines)
+
+    assert next(records) == EvaluationRecord(**VALID)
+    assert next(lines) == " \t\n"
+    assert list(records) == [EvaluationRecord(**second)]
+
+
+@pytest.mark.parametrize(
+    ("line", "message"),
+    [
+        ("{", "invalid JSON"),
+        ('{"metadata": NaN}', "invalid JSON constant"),
+        ("[]", "expected a JSON object"),
+        ('{"record_id": "x"}', "missing required fields: language, reference"),
+        (json.dumps({**VALID, "reference": " "}), "reference must be a non-empty string"),
+        (json.dumps({**VALID, "language": 3}), "language must be a non-empty string"),
+    ],
+)
+def test_read_jsonl_stops_at_first_invalid_line(line: str, message: str) -> None:
+    lines = iter([VALID_LINE, " \t\n", line, "unread"])
+    records = read_jsonl(lines)
+
+    assert next(records) == EvaluationRecord(**VALID)
+    with pytest.raises(ValueError, match=f"^Line 3: {message}"):
+        next(records)
+    assert next(lines) == "unread"
+
+
+def test_read_jsonl_reports_both_physical_lines_for_duplicate_ids() -> None:
+    records = read_jsonl(["\n", VALID_LINE, "\n", VALID_LINE])
+
+    assert next(records) == EvaluationRecord(**VALID)
+    with pytest.raises(ValueError) as error:
+        next(records)
+    assert str(error.value) == "Line 4: duplicate record_id 'sample-001' (first seen on line 2)"
