@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Questions and design discussions
+    url: https://github.com/biswal-prem-5677/indicvoicebench/discussions
+    about: Ask questions and propose design changes in Discussions.
+  - name: Security vulnerability
+    url: https://github.com/biswal-prem-5677/indicvoicebench/security/advisories/new
+    about: Report security issues privately.
