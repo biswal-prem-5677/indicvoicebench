@@ -3,6 +3,7 @@
 from collections.abc import Callable, Sequence
 
 from indicvoicebench.normalization import normalize_text
+from indicvoicebench.tokenizers import TokenizerRegistry
 
 Tokenizer = Callable[[str], Sequence[str]]
 
@@ -66,3 +67,29 @@ def character_error_rate(
     if not ref:
         return 0.0 if not hyp else float("inf")
     return _edit_distance(ref, hyp) / len(ref)
+
+
+def word_error_report(
+    reference: str,
+    hypothesis: str,
+    *,
+    tokenizer: str = "whitespace",
+    registry: TokenizerRegistry | None = None,
+    normalization: str = "NFC",
+    casefold: bool = False,
+) -> dict[str, object]:
+    """Score with a registered tokenizer and record the preprocessing used."""
+    selected = (registry if registry is not None else TokenizerRegistry()).resolve(tokenizer)
+    score = word_error_rate(
+        reference, hypothesis, tokenizer=selected, normalization=normalization, casefold=casefold
+    )
+    return {
+        "wer": score,
+        "normalization": normalization,
+        "casefold": casefold,
+        "tokenizer": {
+            "name": selected.name,
+            "version": selected.version,
+            "config": dict(selected.config),
+        },
+    }

@@ -13,3 +13,30 @@ Every published result should report:
 - Exclusions, missing data, and known sampling bias.
 
 WER is sensitive to tokenization. The default whitespace tokenizer is a convenience baseline, not a universal language-aware solution. CER in this release counts Unicode code points after normalization, not grapheme clusters. Do not compare scores produced with different preprocessing configurations as if they were directly equivalent.
+
+## Recording a tokenizer in a WER report
+
+Use the same registered tokenizer for both transcripts. For example, this
+experiment ignores the ASCII comma in code-switched Hindi and English:
+
+```python
+from indicvoicebench import word_error_report
+from indicvoicebench.tokenizers import NamedTokenizer, TokenizerRegistry
+
+registry = TokenizerRegistry()
+registry.register(
+    NamedTokenizer(
+        "ignore-comma",
+        "1",
+        lambda text: text.replace(",", "").split(),
+        config={"removed": ","},
+    )
+)
+report = word_error_report("नमस्ते, world", "नमस्ते world", tokenizer="ignore-comma", registry=registry)
+```
+
+The report records WER 0.0, the tokenizer name, version and declared configuration,
+and the normalization and casefold settings. The default whitespace tokenizer scores
+the same pair at 0.5. Give a changed implementation a new version and record any
+settings affecting token boundaries as string key/value pairs. The existing
+`word_error_rate` function also accepts a plain callable when only a score is needed.
