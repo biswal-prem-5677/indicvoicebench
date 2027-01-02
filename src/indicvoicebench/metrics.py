@@ -1,10 +1,9 @@
 """Deterministic text metrics with explicit tokenization behavior."""
 
-from collections.abc import Callable, Sequence
+from collections.abc import Sequence
 
 from indicvoicebench.normalization import normalize_text
-
-Tokenizer = Callable[[str], Sequence[str]]
+from indicvoicebench.tokenizers import Tokenizer, TokenizerRegistry
 
 
 def _edit_distance(reference: Sequence[str], hypothesis: Sequence[str]) -> int:
@@ -66,3 +65,33 @@ def character_error_rate(
     if not ref:
         return 0.0 if not hyp else float("inf")
     return _edit_distance(ref, hyp) / len(ref)
+
+
+def word_error_report(
+    reference: str,
+    hypothesis: str,
+    *,
+    tokenizer: str = "whitespace",
+    registry: TokenizerRegistry | None = None,
+    normalization: str = "NFC",
+    casefold: bool = False,
+) -> dict[str, object]:
+    """Score with a registered tokenizer and record the preprocessing used.
+
+    WER is positive infinity when only the reference token sequence is empty.
+    Callers writing strict JSON must handle that value before serialization.
+    """
+    selected = (registry if registry is not None else TokenizerRegistry()).resolve(tokenizer)
+    score = word_error_rate(
+        reference, hypothesis, tokenizer=selected, normalization=normalization, casefold=casefold
+    )
+    return {
+        "wer": score,
+        "normalization": normalization,
+        "casefold": casefold,
+        "tokenizer": {
+            "name": selected.name,
+            "version": selected.version,
+            "config": dict(selected.config),
+        },
+    }

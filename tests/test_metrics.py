@@ -37,3 +37,11 @@ def test_custom_tokenizer_can_be_supplied() -> None:
         return list(text.replace(" ", ""))
 
     assert word_error_rate("नमस्ते", "नमस्ते", tokenizer=tokenizer) == 0.0
+
+
+def test_hindi_comma_changes_wer_only_with_custom_tokenization() -> None:
+    reference, hypothesis = "नमस्ते, world", "नमस्ते world"
+    assert word_error_rate(reference, hypothesis) == 0.5
+    assert (
+        word_error_rate(reference, hypothesis, tokenizer=lambda s: s.replace(",", "").split()) == 0
+    )
