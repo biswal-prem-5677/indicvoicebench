@@ -20,6 +20,7 @@
 - `normalization`: Unicode normalization only; no implicit punctuation stripping.
 - `metrics`: WER and code-point CER.
 - `records`: streaming JSONL input, typed record validation and duplicate ID tracking.
+- `aggregation`: per-language sample counts and mean WER/CER under one metric configuration.
 - `cli`: local text-pair scoring.
 
 ## Reading JSONL records

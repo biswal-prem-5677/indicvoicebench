@@ -58,6 +58,7 @@ Metrics return an error rate (0.0 is a perfect match; values can exceed 1.0).
 - `src/indicvoicebench/metrics.py`: deterministic text metrics.
 - `src/indicvoicebench/normalization.py`: explicit Unicode normalization.
 - `src/indicvoicebench/records.py`: JSONL record validation.
+- `src/indicvoicebench/aggregation.py`: per-language WER/CER reports.
 - `docs/`: architecture, benchmark methodology, data governance.
 - `tests/`: regression and edge-case tests.
 
