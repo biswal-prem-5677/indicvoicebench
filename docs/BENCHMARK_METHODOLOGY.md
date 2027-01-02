@@ -40,3 +40,9 @@ and the normalization and casefold settings. The default whitespace tokenizer sc
 the same pair at 0.5. Give a changed implementation a new version and record any
 settings affecting token boundaries as string key/value pairs. The existing
 `word_error_rate` function also accepts a plain callable when only a score is needed.
+
+If both token sequences are empty, the report records WER 0.0. If only the
+reference is empty, it records positive infinity because the reference token count
+is the denominator. Strict JSON has no representation for infinity. When exporting
+such a report to JSON, choose an explicit encoding, for example a null score with
+a separate reason field indicating an empty reference.
